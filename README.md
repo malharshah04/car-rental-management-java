@@ -1,39 +1,38 @@
-# Car Rental Management System
+# Car Rental Desk in Java
 
-A Java desktop app for a car rental agency. It keeps track of cars, customers, rentals, returns and late fines in a MySQL database.
+A desktop app for a car rental agency that works like the board behind the desk. Every car has a key on a hook. Hand a key over and a slip with the customer's name hangs there until the car comes back.
 
-Videos of the app and its database are in the `Project Video and Images` folder.
+## Features
+
+- **Board of keys.** The tag has the car's colour and number plate. Keys swing when you touch them. Press one, or drag it down to the counter.
+- **Renting.** The car rolls up to the counter. Pick the customer and the days, and the price works itself out.
+- **Returning.** Press a slip to take the key back. Late slips turn red, and the fine is Rs 100 for each late day.
+- **Cars and customers.** Add, change and remove them.
+- **Rental book.** Every rental, with what was paid and when the car came back.
+- **Keyboard.** Arrow keys move along the board and Enter picks a key.
 
 ## How it works
 
 ```mermaid
 flowchart TD
-    S[Start page] --> L[Login]
-    S --> N[Register an admin]
-    L --> M[Main menu]
-    M --> C[Cars]
-    M --> U[Customers]
-    M --> R[Rent a car]
-    M --> T[Return a car]
-    R -->|car becomes unavailable| DB[(MySQL: rentcar)]
-    T -->|works out the late fine| DB
-    C --> DB
-    U --> DB
-    L --> DB
+    B[Board: press a key or a slip] --> Q{Is the key there?}
+    Q -->|yes| H[Hand over: customer and days]
+    Q -->|no| T[Take back: late days and fine]
+    H --> D[Desk.java checks the rules]
+    T --> D
+    D --> S[(MySQL: car_desk)]
 ```
 
 ## Libraries
 
-Both are included in the `lib` folder, so there is nothing to download.
-
 | Library | Used for |
 | :-- | :-- |
-| mysql-connector-java 5.1.48 | Connecting Java to MySQL |
-| jcalendar 1.4 | Date picker |
+| Swing and Java2D, part of Java | The window and every drawing |
+| mysql-connector-j 26.10.0, in the `lib` folder | Connecting to MySQL |
 
 ## Start the project
 
-You need JDK 8 or newer, MySQL and [NetBeans](https://netbeans.apache.org).
+You need JDK 17 or newer and [MySQL](https://dev.mysql.com/downloads/) 8 or newer.
 
 **1. Get the code**
 
@@ -42,143 +41,125 @@ git clone https://github.com/malharshah04/car-rental-management-java.git
 cd car-rental-management-java
 ```
 
-**2. Create the database**
+**2. Make the database**
 
 ```bash
-mysql -u root -p < database/rentcar.sql
+mysql -u root -p < database/car_desk.sql
 ```
 
-In MySQL Workbench, open the file and run it. In Windows PowerShell, `<` doesn't work, so use Workbench or Command Prompt.
+Or open `database/car_desk.sql` in MySQL Workbench and run it. In PowerShell `<` doesn't work, so use Workbench or Command Prompt.
 
-**3. Set your MySQL login**
+**3. Tell the app your MySQL login**
 
-The app uses `root` with no password. If yours is different, set `DB_USER` and `DB_PASSWORD` in your environment, or change the defaults in `src/Rent/Database.java`.
+In Command Prompt:
 
-If MySQL 8 refuses the connection, it is because this older connector needs the older login method. Run this in MySQL with your own password:
-
-```sql
-ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'your-password';
+```bat
+set DB_USER=root
+set DB_PASSWORD=your-password
 ```
 
-MySQL 9 removed that method, so use MySQL 8 or MariaDB.
+**4. Run it** from the same Command Prompt:
 
-**4. Run it**
+```bat
+javac -encoding UTF-8 -cp "lib/*" -d build\classes src\rent\*.java
+xcopy /E /I /Y src\rent\fonts build\classes\rent\fonts
+java -cp "build\classes;lib/*" rent.App
+```
 
-In NetBeans, choose **File > Open Project**, select the folder and press **Run**. Log in with `admin` and `admin123`.
+On Mac or Linux:
+
+```bash
+export DB_USER=root DB_PASSWORD=your-password
+javac -encoding UTF-8 -cp "lib/*" -d build/classes src/rent/*.java
+cp -r src/rent/fonts build/classes/rent/
+java -cp "build/classes:lib/*" rent.App
+```
+
+In NetBeans, choose **File > Open Project**, pick the folder and press **Run**. Set the password with `setx DB_PASSWORD "your-password"` once, then restart NetBeans.
+
+**5. Make the first login.** The app asks for it the first time. After that, staff add their colleagues with **New colleague**.
+
+### What to put where
+
+| Name | What to put | If you leave it out |
+| :-- | :-- | :-- |
+| `DB_URL` | The database address | `jdbc:mysql://localhost:3306/car_desk` |
+| `DB_USER` | Your MySQL user | `root` |
+| `DB_PASSWORD` | Your MySQL password | Empty |
+
+| To change | Look in |
+| :-- | :-- |
+| The fine for a late day | `FINE` in `src/rent/Desk.java` |
+| The sample cars | The end of `database/car_desk.sql` |
+| The colours | The top of `src/rent/Kit.java` |
+| The colours a car can have | `PAINT` in `src/rent/Cars.java` |
+
+Never write your password into the code. There are no other keys.
 
 ## Database
 
+`database/car_desk.sql` makes a new database called `car_desk` with all of these tables and eight sample cars.
+
 ```mermaid
 erDiagram
+    CAR ||--o{ RENTAL : "is rented"
     CUSTOMER ||--o{ RENTAL : rents
-    CARREGISTRATION ||--o{ RENTAL : "is rented"
-    CUSTOMER ||--o{ RETURNCAR : returns
-    CARREGISTRATION ||--o{ RETURNCAR : "is returned"
-    LOGIN {
-        int login_id PK
-        varchar username
-        varchar password
+    STAFF {
+        varchar username PK
+        varchar name
+        binary salt
+        binary password
     }
-    CARREGISTRATION {
+    CAR {
         int id PK
-        varchar car_no
+        varchar plate
         varchar make
         varchar model
-        varchar available
+        enum body
+        varchar colour
+        int rate
+        boolean sold
     }
     CUSTOMER {
         int id PK
-        varchar cust_id
         varchar name
-        tinytext address
-        varchar mobile
+        varchar phone
+        varchar address
+        boolean gone
     }
     RENTAL {
         int id PK
-        varchar car_id
-        varchar cust_id
+        int car FK
+        int customer FK
+        date starts
+        date due
         int fee
-        varchar date
-        varchar due
-    }
-    RETURNCAR {
-        int id PK
-        varchar carid
-        varchar custid
-        varchar return_date
-        int elap
+        date returned
         int fine
     }
 ```
 
-This is a learning project: passwords are stored as plain text, so don't use real ones.
+A car is out while it has a rental with no `returned` day, so a key can't be handed out twice. If you used the earlier version, its `rentcar` database is left alone.
 
-### Where each value goes
+## Good to know
 
-Set these before you start the app, or change the same names in `src/Rent/Database.java`.
+- Passwords are stored as PBKDF2 hashes. There is no built-in `admin` login any more.
+- Removing a customer erases their phone and address. Old rentals keep the name.
+- This is a learning project. Every copy of the app needs the MySQL login, so use it on computers you trust.
 
-| Name | What to put | If you leave it out |
-| :-- | :-- | :-- |
-| `DB_URL` | The database address | `jdbc:mysql://localhost:3306/rentcar` |
-| `DB_USER` | Your MySQL user | `root` |
-| `DB_PASSWORD` | Your MySQL password | Empty |
+## Tests
 
-In Command Prompt, run `set DB_PASSWORD=your-password` and start the app from the same window. To use NetBeans, run `setx DB_PASSWORD "your-password"` once and restart NetBeans.
+Use an empty copy of the database, because the test changes it.
 
-### Full schema
-
-These are all the tables. You don't need to paste this anywhere, because `database/rentcar.sql` creates them for you.
-
-<details>
-<summary>Show the SQL</summary>
-
-```sql
-CREATE TABLE IF NOT EXISTS login (
-  login_id INT AUTO_INCREMENT PRIMARY KEY,
-  username VARCHAR(255),
-  password VARCHAR(255)
-);
-
-CREATE TABLE IF NOT EXISTS carregistration (
-  id        INT AUTO_INCREMENT PRIMARY KEY,
-  car_no    VARCHAR(255),
-  make      VARCHAR(255),
-  model     VARCHAR(255),
-  available VARCHAR(255)
-);
-
-CREATE TABLE IF NOT EXISTS customer (
-  id      INT AUTO_INCREMENT PRIMARY KEY,
-  cust_id VARCHAR(255),
-  name    VARCHAR(255),
-  address TINYTEXT,
-  mobile  VARCHAR(15)
-);
-
-CREATE TABLE IF NOT EXISTS rental (
-  id      INT AUTO_INCREMENT PRIMARY KEY,
-  car_id  VARCHAR(255),
-  cust_id VARCHAR(255),
-  fee     INT,
-  date    VARCHAR(255),
-  due     VARCHAR(255)
-);
-
-CREATE TABLE IF NOT EXISTS returncar (
-  id          INT AUTO_INCREMENT PRIMARY KEY,
-  carid       VARCHAR(255),
-  custid      VARCHAR(255),
-  return_date VARCHAR(255),
-  elap        INT,
-  fine        INT
-);
+```bash
+javac -cp "lib/*" -d build/test src/rent/Desk.java tests/DeskTest.java
+java -cp "build/test:lib/*" DeskTest
 ```
-
-</details>
 
 ## Credits
 
-The original source files name `afroz` as their author. Licensed under the Apache License 2.0, see `LICENSE`.
+- The first version's source files name `afroz` as their author. The report and the videos in `Project Video and Images` show that version.
+- Fonts: Overpass and Overpass Mono, under the SIL Open Font License.
 
 ---
 
