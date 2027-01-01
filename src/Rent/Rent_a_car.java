@@ -54,7 +54,7 @@ public class Rent_a_car extends javax.swing.JFrame {
     {
         try {
             Class.forName("java.sql.Driver");
-            java.sql.Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            java.sql.Connection con = Database.connect();
             
             PreparedStatement pst = (PreparedStatement) con.prepareStatement("select * from carregistration;");
             ResultSet rs ;
@@ -272,7 +272,7 @@ public class Rent_a_car extends javax.swing.JFrame {
         
         try {
             Class.forName("java.sql.Driver");
-            java.sql.Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            java.sql.Connection con = Database.connect();
             
             pst1 = (PreparedStatement) con.prepareStatement("Select * from carregistration where car_no =  ?");
             pst1.setString(1, car_id);
@@ -315,7 +315,7 @@ public class Rent_a_car extends javax.swing.JFrame {
             
             try {
                 Class.forName("java.sql.Driver");
-                java.sql.Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+                java.sql.Connection con = Database.connect();
                 
                 pst2 = (PreparedStatement) con.prepareStatement("Select * from customer where cust_id = ?");
                 
@@ -359,7 +359,7 @@ public class Rent_a_car extends javax.swing.JFrame {
         
         try {
             Class.forName("java.sql.Driver");
-            java.sql.Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            java.sql.Connection con = Database.connect();
             
             pst3 = (PreparedStatement) con.prepareStatement("INSERT INTO rental (car_id, cust_id, fee, date, due) VALUES (?, ?, ?, ?, ?);");
             pst3.setString(1, car_id);

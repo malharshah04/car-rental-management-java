@@ -48,7 +48,7 @@ public class ReturnCar extends javax.swing.JFrame {
         
         try {
             Class.forName("java.sql.Driver");
-            java.sql.Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            java.sql.Connection con = Database.connect();
             pst = (PreparedStatement) con.prepareStatement("Select * from returncar;");
             ResultSet Rs = pst.executeQuery();
             
@@ -282,7 +282,7 @@ public class ReturnCar extends javax.swing.JFrame {
         {
             try {
                 Class.forName("java.sql.Driver");
-                java.sql.Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+                java.sql.Connection con = Database.connect();
                 
                 String car_id = jTextField1.getText();
                 pst = (PreparedStatement) con.prepareStatement("SELECT car_id, cust_id, due, DATEDIFF(NOW(), due) AS elap FROM rental WHERE car_id = ?");
@@ -348,7 +348,7 @@ public class ReturnCar extends javax.swing.JFrame {
         String fine = jLabel10.getText();  // Fine
         try {
             Class.forName("java.sql.Driver");
-            java.sql.Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            java.sql.Connection con = Database.connect();
             pst = (PreparedStatement) con.prepareStatement("INSERT INTO returncar (carid, custid, return_date, elap, fine) VALUES (?, ?, ?, ?, ?)");
                     
             pst.setString(1, car_id);

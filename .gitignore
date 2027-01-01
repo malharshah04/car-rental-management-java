@@ -1,0 +1,11 @@
+# Build output
+build/
+dist/
+*.class
+
+# NetBeans files for one computer only
+nbproject/private/
+
+~$*
+.DS_Store
+Thumbs.db

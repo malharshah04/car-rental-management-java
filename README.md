@@ -1,69 +1,122 @@
-### Car-Rental-Java-DBMS-Project
-* This is a Car Rental App made in Netbeans using Java and Mysql
-* For using the project **fork the project** and **clone** it in your local repository.
-* Open the project in Netbeans IDE.
+# Car Rental Management System
 
-#### 1. Fork the Repository.
+A Java desktop app for a car rental agency. It keeps track of cars, customers, rentals, returns and late fines in a MySQL database.
 
-#### The tables included in the MySQL database are:
-1. carregistration.
-2. customer.
-3. rental.
-4. login.
-5. returncar.  
+Videos of the app and its database are in the `Project Video and Images` folder.
 
-#### The name of the database is **"rentcar"** and the description of tables is given below : 
+## How it works
 
-##### 1. "carregistration" table includes :
-    
-| Field     | Type         | Null | Key | Default | Extra          |
-|-----------|--------------|------|-----|---------|----------------|
-| id        | int(10)      | NO   | PRI | NULL    | auto_increment |
-| car_no    | varchar(255) | YES  |     | NULL    |                |
-| make      | varchar(255) | YES  |     | NULL    |                |
-| model     | varchar(255) | YES  |     | NULL    |                |
-| available | varchar(255) | YES  |     | NULL    |                |
+```mermaid
+flowchart TD
+    S[Start page] --> L[Login]
+    S --> N[Register an admin]
+    L --> M[Main menu]
+    M --> C[Cars]
+    M --> U[Customers]
+    M --> R[Rent a car]
+    M --> T[Return a car]
+    R -->|car becomes unavailable| DB[(MySQL: rentcar)]
+    T -->|works out the late fine| DB
+    C --> DB
+    U --> DB
+    L --> DB
+```
 
-##### 2. "customer" table includes :
+## Libraries
 
-| Field   | Type         | Null | Key | Default | Extra          |
-|---------|--------------|------|-----|---------|----------------|
-| id      | int(10)      | NO   | PRI | NULL    | auto_increment |
-| cust_id | varchar(255) | YES  |     | NULL    |                |
-| name    | varchar(255) | YES  |     | NULL    |                |
-| address | tinytext     | YES  |     | NULL    |                |
-| mobile  | int(13)      | YES  |     | NULL    |                |
+Both are included in the `lib` folder, so there is nothing to download.
 
-##### 3. "rental" table includes :
+| Library | Used for |
+| :-- | :-- |
+| mysql-connector-java 5.1.48 | Connecting Java to MySQL |
+| jcalendar 1.4 | Date picker |
 
-| Field   | Type         | Null | Key | Default | Extra          |
-|---------|--------------|------|-----|---------|----------------|
-| id      | int(10)      | NO   | PRI | NULL    | auto_increment |
-| car_id  | varchar(255) | YES  |     | NULL    |                |
-| cust_id | varchar(255) | YES  |     | NULL    |                |
-| fee     | int(11)      | YES  |     | NULL    |                |
-| date    | varchar(255) | YES  |     | NULL    |                |
-| due     | varchar(255) | YES  |     | NULL    |                |
+## Start the project
 
-##### 4. "login" table includes :
+You need JDK 8 or newer, MySQL and [NetBeans](https://netbeans.apache.org).
 
-| Field    | Type         | Null | Key | Default | Extra          |
-|----------|--------------|------|-----|---------|----------------|
-| login_id | int(11)      | NO   | PRI | NULL    | auto_increment |
-| username | varchar(255) | YES  |     | NULL    |                |
-| password | varchar(255) | YES  |     | NULL    |                |
+**1. Get the code**
 
-##### 5. "returncar" table includes :
+```bash
+git clone https://github.com/malharshah04/semester-5-miniproject-dbms.git
+cd semester-5-miniproject-dbms
+```
 
-| Field       | Type         | Null | Key | Default | Extra          |
-|-------------|--------------|------|-----|---------|----------------|
-| id          | int(10)      | NO   | PRI | NULL    | auto_increment |
-| carid       | varchar(255) | YES  |     | NULL    |                |
-| custid      | varchar(255) | YES  |     | NULL    |                |
-| return_date | varchar(255) | YES  |     | NULL    |                |
-| elap        | int(11)      | YES  |     | NULL    |                |
-| fine        | int(11)      | YES  |     | NULL    |                |
-</li>
+**2. Create the database**
 
+```bash
+mysql -u root -p < database/rentcar.sql
+```
 
-* This repository is open to contributions :smile:. Feel free to raise issues and contribute.
+In MySQL Workbench, open the file and run it. In Windows PowerShell, `<` doesn't work, so use Workbench or Command Prompt.
+
+**3. Set your MySQL login**
+
+The app uses `root` with no password. If yours is different, set `DB_USER` and `DB_PASSWORD` in your environment, or change the defaults in `src/Rent/Database.java`.
+
+If MySQL 8 refuses the connection, it is because this older connector needs the older login method. Run this in MySQL with your own password:
+
+```sql
+ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'your-password';
+```
+
+MySQL 9 removed that method, so use MySQL 8 or MariaDB.
+
+**4. Run it**
+
+In NetBeans, choose **File > Open Project**, select the folder and press **Run**. Log in with `admin` and `admin123`.
+
+## Database
+
+```mermaid
+erDiagram
+    CUSTOMER ||--o{ RENTAL : rents
+    CARREGISTRATION ||--o{ RENTAL : "is rented"
+    CUSTOMER ||--o{ RETURNCAR : returns
+    CARREGISTRATION ||--o{ RETURNCAR : "is returned"
+    LOGIN {
+        int login_id PK
+        varchar username
+        varchar password
+    }
+    CARREGISTRATION {
+        int id PK
+        varchar car_no
+        varchar make
+        varchar model
+        varchar available
+    }
+    CUSTOMER {
+        int id PK
+        varchar cust_id
+        varchar name
+        tinytext address
+        varchar mobile
+    }
+    RENTAL {
+        int id PK
+        varchar car_id
+        varchar cust_id
+        int fee
+        varchar date
+        varchar due
+    }
+    RETURNCAR {
+        int id PK
+        varchar carid
+        varchar custid
+        varchar return_date
+        int elap
+        int fine
+    }
+```
+
+This is a learning project: passwords are stored as plain text, so don't use real ones.
+
+## Credits
+
+The original source files name `afroz` as their author. Licensed under the Apache License 2.0, see `LICENSE`.
+
+---
+
+<p align="center">Made with love ❤️ by <a href="https://github.com/malharshah04">Malhar Shah</a></p>

@@ -174,7 +174,7 @@ public class Admin_Register extends javax.swing.JFrame {
         try {
             // TODO add your handling code here:
             Class.forName("java.sql.Driver");
-            java.sql.Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            java.sql.Connection con = Database.connect();
             
             pst = (PreparedStatement) con.prepareStatement("INSERT INTO login (username, password) VALUES (?, ?)");
             pst.setString(1, username);

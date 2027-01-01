@@ -44,7 +44,7 @@ public class CarRegistration extends javax.swing.JFrame {
         
         try {
             Class.forName("java.sql.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            Connection con = Database.connect();
             pst = con.prepareStatement("Select * from carregistration;");
             ResultSet Rs = pst.executeQuery();
             
@@ -90,7 +90,7 @@ public class CarRegistration extends javax.swing.JFrame {
     {
         try {
             Class.forName("java.sql.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            Connection con = Database.connect();
             Statement s = con.createStatement();
             
             ResultSet rs;
@@ -334,7 +334,7 @@ public class CarRegistration extends javax.swing.JFrame {
             
             try {
                 Class.forName("java.sql.Driver");
-                con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+                con = Database.connect();
                 pst = con.prepareStatement("insert into carregistration(car_no, make, model, available) values (?, ?, ?, ?)");
                 pst.setString(1, rgno);
                 pst.setString(2, make);
@@ -396,7 +396,7 @@ public class CarRegistration extends javax.swing.JFrame {
             
             
             Class.forName("java.sql.Driver");
-            con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            con = Database.connect();
             
             pst = con.prepareStatement("Update carregistration set make=?, model=?, available=? where car_no =?;");
             
@@ -430,7 +430,7 @@ public class CarRegistration extends javax.swing.JFrame {
         {
             try {
                 Class.forName("java.sql.Driver");
-                con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+                con = Database.connect();
                 
                 pst = con.prepareStatement("Delete from carregistration where car_no = ?;");
                 

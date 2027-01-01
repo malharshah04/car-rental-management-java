@@ -44,7 +44,7 @@ public class CustomerRegistration extends javax.swing.JFrame {
         
         try {
             Class.forName("java.sql.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            Connection con = Database.connect();
             pst = con.prepareStatement("Select * from customer;");
             ResultSet Rs = pst.executeQuery();
             
@@ -90,7 +90,7 @@ public class CustomerRegistration extends javax.swing.JFrame {
     {
         try {
             Class.forName("java.sql.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            Connection con = Database.connect();
             Statement s = con.createStatement();
             
             ResultSet rs;
@@ -307,7 +307,7 @@ public class CustomerRegistration extends javax.swing.JFrame {
             
             try {
                 Class.forName("java.sql.Driver");
-                con = DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+                con = Database.connect();
                 pst = con.prepareStatement("insert into customer(cust_id, name, address, mobile) values (?, ?, ?, ?)");
                 pst.setString(1, custID);
                 pst.setString(2, Custname);

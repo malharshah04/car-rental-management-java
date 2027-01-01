@@ -160,7 +160,7 @@ public class Login extends javax.swing.JFrame {
         String pwd = new String(jPasswordField1.getPassword());   // Getting the username and pwd
         try {
             Class.forName("java.sql.Driver");
-            con= (Connection) DriverManager.getConnection("jdbc:mysql://localhost:3306/rentcar", "root", "REMOVED");
+            con= (Connection) Database.connect();
         
             pst = (PreparedStatement) con.prepareStatement("SELECT * FROM login WHERE (username, password) = (?, ?)");
             pst.setString(1, usrname);
