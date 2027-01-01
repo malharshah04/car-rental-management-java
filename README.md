@@ -158,7 +158,9 @@ java -cp "build/test:lib/*" DeskTest
 
 ## Credits
 
-- The first version's source files name `afroz` as their author. The report and the videos in `Project Video and Images` show that version.
+**Designed and built by [Malhar Shah](https://github.com/malharshah04).**
+
+- The report and the videos in `Project Video and Images` show the first version.
 - Fonts: Overpass and Overpass Mono, under the SIL Open Font License.
 
 ---
