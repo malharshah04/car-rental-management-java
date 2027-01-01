@@ -113,6 +113,69 @@ erDiagram
 
 This is a learning project: passwords are stored as plain text, so don't use real ones.
 
+### Where each value goes
+
+Set these before you start the app, or change the same names in `src/Rent/Database.java`.
+
+| Name | What to put | If you leave it out |
+| :-- | :-- | :-- |
+| `DB_URL` | The database address | `jdbc:mysql://localhost:3306/rentcar` |
+| `DB_USER` | Your MySQL user | `root` |
+| `DB_PASSWORD` | Your MySQL password | Empty |
+
+In Command Prompt, run `set DB_PASSWORD=your-password` and start the app from the same window. To use NetBeans, run `setx DB_PASSWORD "your-password"` once and restart NetBeans.
+
+### Full schema
+
+These are all the tables. You don't need to paste this anywhere, because `database/rentcar.sql` creates them for you.
+
+<details>
+<summary>Show the SQL</summary>
+
+```sql
+CREATE TABLE IF NOT EXISTS login (
+  login_id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(255),
+  password VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS carregistration (
+  id        INT AUTO_INCREMENT PRIMARY KEY,
+  car_no    VARCHAR(255),
+  make      VARCHAR(255),
+  model     VARCHAR(255),
+  available VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS customer (
+  id      INT AUTO_INCREMENT PRIMARY KEY,
+  cust_id VARCHAR(255),
+  name    VARCHAR(255),
+  address TINYTEXT,
+  mobile  VARCHAR(15)
+);
+
+CREATE TABLE IF NOT EXISTS rental (
+  id      INT AUTO_INCREMENT PRIMARY KEY,
+  car_id  VARCHAR(255),
+  cust_id VARCHAR(255),
+  fee     INT,
+  date    VARCHAR(255),
+  due     VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS returncar (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  carid       VARCHAR(255),
+  custid      VARCHAR(255),
+  return_date VARCHAR(255),
+  elap        INT,
+  fine        INT
+);
+```
+
+</details>
+
 ## Credits
 
 The original source files name `afroz` as their author. Licensed under the Apache License 2.0, see `LICENSE`.
