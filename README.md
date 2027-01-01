@@ -38,8 +38,8 @@ You need JDK 8 or newer, MySQL and [NetBeans](https://netbeans.apache.org).
 **1. Get the code**
 
 ```bash
-git clone https://github.com/malharshah04/semester-5-miniproject-dbms.git
-cd semester-5-miniproject-dbms
+git clone https://github.com/malharshah04/car-rental-management-java.git
+cd car-rental-management-java
 ```
 
 **2. Create the database**
