@@ -30,6 +30,12 @@ flowchart TD
 | Swing and Java2D, part of Java | The window and every drawing |
 | mysql-connector-j 26.10.0, in the `lib` folder | Connecting to MySQL |
 
+## Before you run it
+
+- **Import the database.** Run `database/car_desk.sql`. It makes a new database called `car_desk` with eight sample cars.
+- **Make the first login.** The app asks for it the first time it opens.
+- **Old accounts don't carry over.** The earlier version's `rentcar` database is left alone.
+
 ## Start the project
 
 You need JDK 17 or newer and [MySQL](https://dev.mysql.com/downloads/) 8 or newer.
